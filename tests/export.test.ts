@@ -35,6 +35,58 @@ export async function runExportAcceptanceTests(): Promise<void> {
 
   const deniedWindow = { open: () => null } as unknown as Window;
   check(!openPrintDialog(html, deniedWindow), 'A blocked print window should report failure for fallback handling.');
+  check(!openPrintDialog(list, deniedWindow), 'A blocked print window should report failure when given a shortlist.');
+
+  interface MockNode {
+    tag: string;
+    className: string;
+    id: string;
+    name: string;
+    content: string;
+    textContent: string;
+    attrs: Record<string, string>;
+    children: MockNode[];
+    setAttribute(name: string, value: string): void;
+    append(...nodes: MockNode[]): void;
+    replaceChildren(...nodes: MockNode[]): void;
+  }
+  const makeNode = (tag: string): MockNode => {
+    const node: MockNode = {
+      tag, className: '', id: '', name: '', content: '', textContent: '', attrs: {}, children: [],
+      setAttribute(name: string, value: string) { node.attrs[name] = value; },
+      append(...nodes: MockNode[]) { node.children.push(...nodes); },
+      replaceChildren(...nodes: MockNode[]) { node.children = [...nodes]; },
+    };
+    return node;
+  };
+  let printed = false;
+  const mockHead = makeNode('head');
+  const mockBody = makeNode('body');
+  const mockDoc = {
+    documentElement: { lang: '' },
+    title: '',
+    head: mockHead,
+    body: mockBody,
+    fonts: { ready: Promise.resolve() },
+    createElement: (tag: string) => makeNode(tag),
+    write: () => { throw new Error('document.write must never be called'); },
+  };
+  const mockPrintWindow = {
+    opener: {} as Window | null,
+    document: mockDoc,
+    print: () => { printed = true; },
+  };
+  const xssList = createPrintableShortlist([makeEntry('<script>alert(1)</script>', 'PRIVATE')]);
+  const opened = openPrintDialog(xssList, { open: () => mockPrintWindow } as unknown as Window);
+  await mockDoc.fonts.ready;
+  check(opened, 'A permitted print window should succeed.');
+  check(mockPrintWindow.opener === null, 'Print window must sever opener reference.');
+  check(printed, 'Print dialog should invoke print() once fonts are ready.');
+  const flatten = (node: MockNode): MockNode[] => [node, ...node.children.flatMap(flatten)];
+  const bodyNodes = flatten(mockBody);
+  check(!bodyNodes.some((node) => node.tag.toLowerCase() === 'script'), 'Print DOM must never create script elements.');
+  check(bodyNodes.some((node) => node.tag === 'h2' && node.textContent === '<script>alert(1)</script>'), 'Untrusted titles must be assigned via textContent.');
+  check(!bodyNodes.some((node) => node.textContent.includes('PRIVATE')), 'Print DOM must exclude private notes.');
   let nativePayload = '';
   const cancelledNative: NativeGateway = {
     available: true,

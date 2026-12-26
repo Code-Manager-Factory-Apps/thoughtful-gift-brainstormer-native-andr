@@ -42,6 +42,8 @@ const FORBIDDEN_PATTERNS = [
   { name: 'new Function()', regex: /\bnew\s+Function\s*\(/g },
   { name: 'innerHTML assignment', regex: /\.innerHTML\s*=/g },
   { name: 'outerHTML assignment', regex: /\.outerHTML\s*=/g },
+  { name: 'insertAdjacentHTML()', regex: /\.insertAdjacentHTML\s*\(/g },
+  { name: 'document.write()', regex: /\bdocument\.write(?:ln)?\s*\(/g },
   { name: 'dangerouslySetInnerHTML', regex: /dangerouslySetInnerHTML/g },
   { name: 'lorem ipsum placeholder', regex: /lorem\s+ipsum/gi },
   {

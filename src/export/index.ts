@@ -1,6 +1,6 @@
 import type { NativeGateway, ShortlistEntry } from '../contracts';
 import { shareShortlistNative } from '../../native-share';
-import { createPrintableShortlist, renderPrintableHtml, shareWebPrint } from './shortlist';
+import { createPrintableShortlist, shareWebPrint } from './shortlist';
 
 export type ExportOutcome = 'shared' | 'printed' | 'cancelled';
 
@@ -12,7 +12,7 @@ export async function exportShortlist(entries: readonly ShortlistEntry[], native
     if (result === 'shared' || result === 'cancelled') return result;
   }
   if (typeof window === 'undefined') return 'cancelled';
-  return shareWebPrint(projection, renderPrintableHtml(projection), window);
+  return shareWebPrint(projection, window);
 }
 
 export { createPrintableShortlist, openPrintDialog, printableFilename, renderPrintableHtml, shareWebPrint } from './shortlist';
