@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kindred</string>
+    <string name="main_activity_title">Kindred — Thoughtful Gift Brainstormer</string>
+    <string name="permission_camera_rationale">Kindred only requests camera access when you tap Scan QR code to pair with another device.</string>
+    <string name="permission_local_network_rationale">Kindred only uses local Wi-Fi discovery when you start or join a serverless group sharing session.</string>
+</resources>
